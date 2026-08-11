@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pitch Room">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pitch Room — Gammes & Justesse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14110d;--surface:#1e1811;--surface-2:#26201790;--ivory:#f2e9da;--ivory-shadow:#c9bc9f;--black-key:#241d15;--amber:#e3a23c;--amber-glow:#e3a23c66;--teal:#4fbfad;--coral:#e2604b;--text:#f5efe4;--muted:#a79a85;--hair:#3a3226}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overscroll-behavior:none}
+  body{padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));min-height:100vh;background:radial-gradient(ellipse 900px 500px at 50% -10%,#2a2016 0%,transparent 60%),var(--bg)}
+  .wrap{max-width:520px;margin:0 auto} header{margin-bottom:22px}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;margin-bottom:6px}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:30px;line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.5;max-width:44ch}
+  section{background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:18px;margin-bottom:16px}
+  .section-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .section-title .dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+  .controls-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .mode-toggle{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;flex:1;min-width:180px}
+  .mode-toggle button{flex:1;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-weight:600;font-size:13px;padding:9px 6px;border-radius:9px;cursor:pointer;transition:all .2s ease}
+  .mode-toggle button.active{background:var(--amber);color:#1a1206}
+  .root-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .root-btn{border:1px solid var(--hair);background:var(--surface-2);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;padding:9px 0;border-radius:9px;cursor:pointer;transition:all .15s ease}
+  .root-btn.active{background:var(--teal);color:#0e2622;border-color:var(--teal)}
+  .octave-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
+  .oct-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--hair);background:var(--surface-2);color:var(--text);font-size:19px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:all .15s ease}
+  .oct-btn:active{background:var(--amber);color:#1a1206}.oct-btn.disabled{opacity:.3;pointer-events:none}
+  .octave-label{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);min-width:80px;text-align:center}
+  .scale-readout{margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);letter-spacing:.03em}
+  .piano-shell{background:linear-gradient(180deg,#0d0b08,#1a140d);border-radius:14px;padding:14px 10px 18px;box-shadow:inset 0 2px 8px #00000060}
+  .piano{position:relative;display:flex;height:190px;user-select:none;touch-action:none}
+  .white-key{position:relative;flex:1;background:linear-gradient(180deg,var(--ivory) 0%,var(--ivory-shadow) 100%);border:1px solid #00000030;border-radius:0 0 8px 8px;margin:0 1.5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;box-shadow:0 3px 0 #00000025;transition:background .08s ease,transform .08s ease}
+  .white-key .label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#8a7a5c;display:flex;align-items:baseline;gap:1px}
+  .white-key .label .oct-num{font-size:8px;font-weight:600;opacity:.65}.white-key.active{background:linear-gradient(180deg,var(--amber) 0%,#c07f22 100%);transform:translateY(1px)}
+  .white-key.active .label{color:#2a1a04}.white-key.pressed{background:linear-gradient(180deg,#d8ccb4,#b8a888)}
+  .white-key.in-scale::after{content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber-glow)}
+  .white-key.active.in-scale::after{background:#2a1a04;box-shadow:none}
+  .black-key{position:absolute;top:0;width:9.2%;height:62%;background:linear-gradient(180deg,#3a3024,var(--black-key));border-radius:0 0 6px 6px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;box-shadow:0 3px 6px #00000070;transition:background .08s ease,transform .08s ease}
+  .black-key .label{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:#b6a888;display:flex;align-items:baseline;gap:1px}
+  .black-key .label .oct-num{font-size:7px;font-weight:600;opacity:.65}.black-key.active{background:linear-gradient(180deg,var(--amber),#a8701c);transform:translateY(1px)}
+  .black-key.active .label{color:#2a1a04}.black-key.pressed{background:linear-gradient(180deg,#5a4c3a,#3a3024)}
+  .black-key.in-scale::after{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber-glow)}
+  .black-key.active.in-scale::after{background:#2a1a04;box-shadow:none}
+  .hint{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+  .tuner-body{display:flex;flex-direction:column;align-items:center;gap:14px}.gauge-wrap{position:relative;width:100%;max-width:300px}.gauge-wrap svg{width:100%;display:block}
+  .needle{transform-origin:150px 150px;transition:transform .09s cubic-bezier(.2,.8,.2,1)}
+  .note-readout{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);text-align:center}
+  .note-big{font-family:'Fraunces',serif;font-size:52px;font-weight:600;line-height:1}.note-freq{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-top:4px}.cents-tag{font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px;letter-spacing:.05em}
+  .mic-btn{width:100%;padding:14px;border-radius:12px;border:1px solid var(--hair);background:var(--surface-2);color:var(--text);font-family:'Inter',sans-serif;font-weight:600;font-size:14.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .15s ease}
+  .mic-btn.on{background:var(--coral);border-color:var(--coral);color:#2a0e08}.mic-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.mic-btn.on .mic-dot{background:#2a0e08;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}.status{font-size:12px;color:var(--muted);text-align:center;min-height:16px}.status.error{color:var(--coral)}
+  footer{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.6;margin-top:6px;padding:0 8px}footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="eyebrow">Studio de chant · gammes & justesse</div><h1>Pitch Room</h1><div class="sub">Trouve tes notes sur le piano, écoute-les, puis chante par-dessus ton type beat YouTube en vérifiant ta justesse au micro.</div></header>
+<section><div class="section-title"><span class="dot"></span>Gamme</div><div class="controls-row"><div class="mode-toggle"><button id="modeMajor" class="active">Majeur</button><button id="modeMinor">Mineur</button></div></div><div class="root-grid" id="rootGrid"></div><div class="scale-readout" id="scaleReadout"></div></section>
+<section><div class="section-title"><span class="dot"></span>Piano — 1 octave</div><div class="octave-row"><button class="oct-btn" id="octaveDown" aria-label="Octave en dessous">−</button><div class="octave-label" id="pianoRangeLabel">C4–C5</div><button class="oct-btn" id="octaveUp" aria-label="Octave au dessus">+</button></div><div class="piano-shell"><div class="piano" id="piano"></div></div><div class="hint">Touche une note pour l'entendre · les points ambrés = notes de la gamme</div></section>
+<section><div class="section-title"><span class="dot"></span>Détecteur de justesse (micro)</div><div class="tuner-body"><div class="gauge-wrap"><svg viewBox="0 0 300 170"><path d="M 20 150 A 130 130 0 0 1 280 150" fill="none" stroke="#3a3226" stroke-width="10" stroke-linecap="round"/><path d="M 118 32 A 130 130 0 0 1 182 32" fill="none" stroke="#4fbfad55" stroke-width="10" stroke-linecap="round"/><line id="needle" class="needle" x1="150" y1="150" x2="150" y2="35" stroke="#e3a23c" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="150" r="6" fill="#e3a23c"/></svg><div class="note-readout"><div class="note-big" id="noteBig">–</div><div class="note-freq" id="noteFreq">0.0 Hz</div><div class="cents-tag" id="centsTag">&nbsp;</div></div></div><button class="mic-btn" id="micBtn"><span class="mic-dot"></span><span id="micBtnLabel">Activer le micro</span></button><div class="status" id="status">&nbsp;</div></div></section>
+<footer>Astuce : mets ton type beat YouTube en fond, choisis la gamme du morceau ci-dessus, repère tes notes sur le piano, puis active le micro pour voir en direct si tu chantes juste.<br>Depuis Safari : bouton Partager → « Sur l'écran d'accueil » pour l'utiliser comme une app.</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+const NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],WHITE_SEMITONES=[0,2,4,5,7,9,11,12],BLACK_SEMITONES=[1,3,null,6,8,10,null],MAJOR_STEPS=[0,2,4,5,7,9,11],MINOR_STEPS=[0,2,3,5,7,8,10];
+let rootIndex=0,mode="major",baseOctave=4;const MIN_OCTAVE=2,MAX_OCTAVE=6;
+const rootGrid=document.getElementById("rootGrid");
+NOTE_NAMES.forEach((n,i)=>{const b=document.createElement("button");b.className="root-btn"+(i===0?" active":"");b.textContent=n;b.addEventListener("click",()=>{rootIndex=i;[...rootGrid.children].forEach(c=>c.classList.remove("active"));b.classList.add("active");renderScale()});rootGrid.appendChild(b)});
+document.getElementById("modeMajor").addEventListener("click",()=>setMode("major"));document.getElementById("modeMinor").addEventListener("click",()=>setMode("minor"));
+function setMode(m){mode=m;document.getElementById("modeMajor").classList.toggle("active",m==="major");document.getElementById("modeMinor").classList.toggle("active",m==="minor");renderScale()}
+function currentScaleSemitones(){const steps=mode==="major"?MAJOR_STEPS:MINOR_STEPS;return steps.map(s=>(s+rootIndex)%12)}
+function renderScale(){const scale=currentScaleSemitones();document.getElementById("scaleReadout").textContent=`${NOTE_NAMES[rootIndex]} ${mode==="major"?"majeur":"mineur"} → ${scale.map(s=>NOTE_NAMES[s]).join(" · ")}`;document.querySelectorAll(".white-key,.black-key").forEach(el=>el.classList.toggle("in-scale",scale.includes(parseInt(el.dataset.semi)%12)))}
+const piano=document.getElementById("piano");
+WHITE_SEMITONES.forEach(semi=>{const el=document.createElement("div");el.className="white-key";el.dataset.semi=semi;el.dataset.note=NOTE_NAMES[semi%12]+(semi===12?"5":"4");const label=document.createElement("div");label.className="label";label.innerHTML=`<span class="letter">${NOTE_NAMES[semi%12]}</span><span class="oct-num">${semi===12?5:4}</span>`;el.appendChild(label);piano.appendChild(el)});
+requestAnimationFrame(()=>{const whiteWidth=piano.clientWidth/8;BLACK_SEMITONES.forEach((semi,idx)=>{if(semi===null)return;const el=document.createElement("div");el.className="black-key";el.dataset.semi=semi;el.dataset.note=NOTE_NAMES[semi%12]+"4";const label=document.createElement("div");label.className="label";label.innerHTML=`<span class="letter">${NOTE_NAMES[semi%12]}</span><span class="oct-num">4</span>`;el.appendChild(label);const blackWidth=whiteWidth*.62;el.style.left=(whiteWidth*(idx+1)-blackWidth/2)+"px";el.style.width=blackWidth+"px";piano.appendChild(el)});updateOctaveData();renderScale()});
+function updateOctaveData(){document.querySelectorAll(".white-key,.black-key").forEach(el=>{const semi=parseInt(el.dataset.semi),oct=semi===12?baseOctave+1:baseOctave;el.dataset.note=NOTE_NAMES[semi%12]+oct;const s=el.querySelector(".oct-num");if(s)s.textContent=oct});document.getElementById("pianoRangeLabel").textContent=`C${baseOctave}–C${baseOctave+1}`;document.getElementById("octaveDown").classList.toggle("disabled",baseOctave<=MIN_OCTAVE);document.getElementById("octaveUp").classList.toggle("disabled",baseOctave>=MAX_OCTAVE)}
+document.getElementById("octaveDown").addEventListener("click",()=>{if(baseOctave>MIN_OCTAVE){baseOctave--;updateOctaveData()}});document.getElementById("octaveUp").addEventListener("click",()=>{if(baseOctave<MAX_OCTAVE){baseOctave++;updateOctaveData()}});
+let sampler=null,samplerReady=false,audioStarted=false;
+function ensureSampler(){if(sampler)return;try{sampler=new Tone.Sampler({urls:{C4:"C4.mp3","D#4":"Ds4.mp3","F#4":"Fs4.mp3",A4:"A4.mp3",C5:"C5.mp3"},baseUrl:"https://tonejs.github.io/audio/salamander/",onload:()=>{samplerReady=true},onerror:()=>{samplerReady=false}}).toDestination()}catch(e){samplerReady=false}}
+let fallbackCtx=null;
+function playFallback(freq){if(!fallbackCtx)fallbackCtx=new(window.AudioContext||window.webkitAudioContext)();const ctx=fallbackCtx,now=ctx.currentTime,gain=ctx.createGain();gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.28,now+.01);gain.gain.exponentialRampToValueAtTime(.001,now+1.4);gain.connect(ctx.destination);[1,2,3,4].forEach((mult)=>{const osc=ctx.createOscillator();osc.type="sine";osc.frequency.value=freq*mult;const pg=ctx.createGain();pg.gain.value=1/(mult*1.6);osc.connect(pg).connect(gain);osc.start(now);osc.stop(now+1.4)})}
+function noteToFreq(note,octave){const semi=NOTE_NAMES.indexOf(note),midi=(octave+1)*12+semi;return 440*Math.pow(2,(midi-69)/12)}
+async function playKey(el){const noteName=el.dataset.note,letter=noteName.slice(0,-1),octave=parseInt(noteName.slice(-1));el.classList.add("pressed");setTimeout(()=>el.classList.remove("pressed"),160);if(!audioStarted){try{await Tone.start();audioStarted=true}catch(e){}ensureSampler()}if(samplerReady&&sampler)sampler.triggerAttackRelease(noteName,"1.2");else playFallback(noteToFreq(letter,octave))}
+piano.addEventListener("pointerdown",e=>{const el=e.target.closest(".white-key,.black-key");if(el)playKey(el)});
+let micCtx=null,analyser=null,micStream=null,rafId=null;const micBtn=document.getElementById("micBtn"),micBtnLabel=document.getElementById("micBtnLabel"),statusEl=document.getElementById("status"),needle=document.getElementById("needle"),noteBig=document.getElementById("noteBig"),noteFreq=document.getElementById("noteFreq"),centsTag=document.getElementById("centsTag");let micOn=false;
+micBtn.addEventListener("click",async()=>{if(micOn){stopMic();return}await startMic()});
+async function startMic(){statusEl.className="status";statusEl.textContent="Demande d'accès au micro…";try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(err){statusEl.className="status error";statusEl.textContent="Micro refusé ou indisponible. Autorise l'accès dans les réglages Safari.";return}micCtx=new(window.AudioContext||window.webkitAudioContext)();const source=micCtx.createMediaStreamSource(micStream);analyser=micCtx.createAnalyser();analyser.fftSize=2048;source.connect(analyser);micOn=true;micBtn.classList.add("on");micBtnLabel.textContent="Désactiver le micro";statusEl.textContent="Chante une note…";loopPitch()}
+function stopMic(){micOn=false;micBtn.classList.remove("on");micBtnLabel.textContent="Activer le micro";statusEl.textContent="\u00A0";if(rafId)cancelAnimationFrame(rafId);if(micStream)micStream.getTracks().forEach(t=>t.stop());if(micCtx)micCtx.close();noteBig.textContent="–";noteFreq.textContent="0.0 Hz";centsTag.textContent="\u00A0";needle.setAttribute("transform","rotate(0 150 150)")}
+function autoCorrelate(buf,sampleRate){const SIZE=buf.length;let rms=0;for(let i=0;i<SIZE;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/SIZE);if(rms<.01)return-1;let r1=0,r2=SIZE-1,thres=.2;for(let i=0;i<SIZE/2;i++){if(Math.abs(buf[i])<thres){r1=i;break}}for(let i=1;i<SIZE/2;i++){if(Math.abs(buf[SIZE-i])<thres){r2=SIZE-i;break}}const trimmed=buf.slice(r1,r2),newSize=trimmed.length,c=new Array(newSize).fill(0);for(let lag=0;lag<newSize;lag++)for(let i=0;i<newSize-lag;i++)c[lag]+=trimmed[i]*trimmed[i+lag];let d=0;while(d<newSize-1&&c[d]>c[d+1])d++;let maxVal=-1,maxPos=-1;for(let i=d;i<newSize;i++)if(c[i]>maxVal){maxVal=c[i];maxPos=i}let T0=maxPos;if(T0<=0)return-1;const x1=c[T0-1]||0,x2=c[T0],x3=c[T0+1]||0,a=(x1+x3-2*x2)/2,b=(x3-x1)/2;if(a)T0=T0-b/(2*a);return sampleRate/T0}
+function freqToNoteInfo(freq){const midi=69+12*Math.log2(freq/440),rounded=Math.round(midi),cents=Math.round((midi-rounded)*100),name=NOTE_NAMES[((rounded%12)+12)%12],octave=Math.floor(rounded/12)-1;return{name,octave,cents}}
+function loopPitch(){if(!micOn)return;const buf=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(buf);const freq=autoCorrelate(buf,micCtx.sampleRate);if(freq!==-1&&freq>60&&freq<1200){const info=freqToNoteInfo(freq);noteBig.textContent=info.name+info.octave;noteFreq.textContent=freq.toFixed(1)+" Hz";const inTune=Math.abs(info.cents)<=6;noteBig.style.color=inTune?"var(--teal)":Math.abs(info.cents)<=20?"var(--amber)":"var(--coral)";centsTag.textContent=(info.cents>0?"+":"")+info.cents+" cents"+(inTune?"  ✓ juste":"");centsTag.style.color=inTune?"var(--teal)":"var(--muted)";const clamped=Math.max(-50,Math.min(50,info.cents)),angle=clamped/50*80;needle.setAttribute("transform",`rotate(${angle} 150 150)`);needle.setAttribute("stroke",inTune?"#4fbfad":"#e3a23c")}else{noteBig.textContent="–";noteFreq.textContent="…";centsTag.textContent="\u00A0"}rafId=requestAnimationFrame(loopPitch)}
+renderScale();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+</script>
+</body>
+</html>
